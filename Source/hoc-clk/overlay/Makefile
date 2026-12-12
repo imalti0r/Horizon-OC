@@ -155,6 +155,8 @@ $(OUTPUT).ovl: $(OUTPUT).elf $(OUTPUT).nacp
 	@echo "built ... $(notdir $(OUTPUT).ovl)"
 	@printf 'ULTR' >> $@
 	@printf "Ultrahand signature has been added.\n"
+	@mkdir -p "$(TOPDIR)/../../../\$$DIST_DIR"
+	@cp -f $@ "$(TOPDIR)/../../../\$$DIST_DIR/horizon-oc-overlay.ovl"
 
 $(OUTPUT).elf: $(OFILES)
 
