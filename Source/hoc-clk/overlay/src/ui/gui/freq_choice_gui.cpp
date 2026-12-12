@@ -46,23 +46,23 @@ FreqChoiceGui::~FreqChoiceGui() {
 }
 
 // "Normal OC" edition: hide clocks above the plugin's own Safe Max labels.
-static std::uint32_t safeMaxFrequencyHz(HocClkModule module, HocClkConfigValueList *cfg) {
+static std::uint32_t safeMaxFrequencyHz(HocClkModule module, HocClkConfigValueList *cfg, bool mariko) {
     switch (module) {
         case HocClkModule_CPU:
-            if (IsMariko())
+            if (mariko)
                 return cfg->values[KipConfigValue_marikoCpuUVHigh] ? 2397000000ull : 1963000000ull;
             return cfg->values[KipConfigValue_eristaCpuUV] ? 2091000000ull : 1785000000ull;
         case HocClkModule_GPU:
-            if (IsMariko()) {
-                static const std::uint32_t caps[] = {998400000ull, 1075200000ull, 1152000000ull, 1152000000ull, 1228800000ull};
+            if (mariko) {
+                static const std::uint32_t caps[] = {998400000ull, 1075200000ull, 1152000000ull, 1152000000ull, 1152000000ull};
                 std::uint32_t uv = cfg->values[KipConfigValue_marikoGpuUV];
-                if (uv > 4) uv = 4;
+                if (uv > 3) uv = 3;
                 return caps[uv];
             } else {
                 return cfg->values[KipConfigValue_eristaGpuUV] == GPUUVLevel_NoUV ? 921600000ull : 960000000ull;
             }
         case HocClkModule_MEM:
-            return IsMariko() ? 2933000000ull : 2133000000ull;
+            return mariko ? 2933000000ull : 2133000000ull;
         case HocClkModule_Display:
             return 60000000ull;
         default:
@@ -164,7 +164,7 @@ void FreqChoiceGui::listUI() {
         if (moduleName == "mem" && mhz <= 600)
             continue;
 
-        if (hz > safeMaxFrequencyHz(this->module, this->configList))
+        if (hz > safeMaxFrequencyHz(this->module, this->configList, IsMariko()))
             continue;
 
         uint32_t unsafe_cpu;
