@@ -1,0 +1,10 @@
+*.DS_Store
+.vscode/
+.pyc
+build/
+__pycache__/
+build
+*.dksh
+Source/hekate
+dist/*
+!dist/.gitignore
