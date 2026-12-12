@@ -19,7 +19,6 @@
  */
 
 #include "pcv.hpp"
-#include "pcv_hook.hpp"
 
 namespace ams::ldr::hoc::pcv {
 
@@ -28,8 +27,8 @@ namespace ams::ldr::hoc::pcv {
         R_UNLESS(entry->freq == entry->vco_max, ldr::ResultInvalidMemPllmEntry());
 
         // Double the max clk simply
-        u32 max_clk    = entry->freq * 2;
-        entry->freq    = max_clk;
+        u32 max_clk = entry->freq * 2;
+        entry->freq = max_clk;
         entry->vco_max = max_clk;
         R_SUCCEED();
     }
@@ -42,7 +41,7 @@ namespace ams::ldr::hoc::pcv {
         };
 
         constexpr u32 uv_step = 12'500;
-        constexpr u32 uv_min  = 600'000;
+        constexpr u32 uv_min = 600'000;
 
         auto validator = [](regulator *entry) {
             R_UNLESS(entry->id              == 1,       ldr::ResultInvalidRegulatorEntry());
@@ -68,7 +67,7 @@ namespace ams::ldr::hoc::pcv {
         }
 
         if (emc_uv % uv_step) {
-            emc_uv = emc_uv / uv_step * uv_step; // rounding
+            emc_uv = emc_uv / uv_step * uv_step;  // rounding
         }
 
         PATCH_OFFSET(ptr, emc_uv);
@@ -83,6 +82,7 @@ namespace ams::ldr::hoc::pcv {
             u32 max;
             u32 panic;
             bool value_required = false;
+            const char *name = "unnamed";
 
             Result Check() {
                 if (!value_required && !value) {
@@ -103,11 +103,12 @@ namespace ams::ldr::hoc::pcv {
 
         u32 eristaCpuDvfsMaxFreq = static_cast<u32>(GetDvfsTableLastEntry(C.eristaCpuDvfsTable)->freq);
         u32 marikoCpuDvfsMaxFreq;
-            if (C.marikoCpuUVHigh) {
-                marikoCpuDvfsMaxFreq = static_cast<u32>(GetDvfsTableLastEntry(C.marikoCpuDvfsTableSLT)->freq);
-            } else {
-                marikoCpuDvfsMaxFreq = static_cast<u32>(GetDvfsTableLastEntry(C.marikoCpuDvfsTable)->freq);
-            }
+        if (C.marikoCpuUVHigh) {
+            marikoCpuDvfsMaxFreq = static_cast<u32>(GetDvfsTableLastEntry(C.marikoCpuDvfsTableSLT)->freq);
+        } else {
+            marikoCpuDvfsMaxFreq = static_cast<u32>(GetDvfsTableLastEntry(C.marikoCpuDvfsTable)->freq);
+        }
+
         u32 eristaGpuDvfsMaxFreq;
         switch (C.eristaGpuUV) {
             case 0:
@@ -147,32 +148,34 @@ namespace ams::ldr::hoc::pcv {
         }
 
         Validator validators[] = {
-            { C.eristaCpuBoostClock, 1020'000, 2397'000, panic::Cpu, true },
-            { C.marikoCpuBoostClock, 1020'000, 2805'000, panic::Cpu, true },
-            { C.eristaCpuMaxVolt,        1000,     1260, panic::Cpu,      },
-            { C.marikoCpuMaxVolt,        1000,     1235, panic::Cpu,      },
-            { eristaCpuDvfsMaxFreq,  1785'000, 2397'000, panic::Cpu,      },
-            { marikoCpuDvfsMaxFreq,  1785'000, 2805'000, panic::Cpu,      },
-            { C.commonEmcMemVolt,     912'500, 1350'000, panic::Emc,      }, /* Official vmax for the RAMs is 1400-1500mV */
-            { C.eristaEmcMaxClock,   1600'000, 2600'000, panic::Emc,      },
-            { C.marikoEmcMaxClock,   1600'000, 3500'000, panic::Emc,      },
-            { C.marikoEmcVddqVolt,    400'000,  750'000, panic::Emc,      },
-            { C.marikoSocVmax,           1000,     1200, panic::Emc,      },
-            { eristaGpuDvfsMaxFreq,   768'000, 1152'000, panic::Gpu,      },
-            { marikoGpuDvfsMaxFreq,   768'000, 1536'000, panic::Gpu,      },
-            { C.marikoGpuVmax,            800,      960, panic::Gpu,      },
+            { C.eristaCpuBoostClock, 1020'000, 2397'000, panic::Cpu, true, "eristaCpuBoostClock" },
+            { C.marikoCpuBoostClock, 1020'000, 2805'000, panic::Cpu, true, "marikoCpuBoostClock" },
+            { C.eristaCpuMaxVolt,        1000,     1260, panic::Cpu, false, "eristaCpuMaxVolt"    },
+            { C.marikoCpuMaxVolt,        1000,     1235, panic::Cpu, false, "marikoCpuMaxVolt"    },
+            { eristaCpuDvfsMaxFreq,  1785'000, 2397'000, panic::Cpu, false, "eristaCpuDvfsMaxFreq"},
+            { marikoCpuDvfsMaxFreq,  1785'000, 2805'000, panic::Cpu, false, "marikoCpuDvfsMaxFreq"},
+            { C.commonEmcMemVolt,     912'500, 1350'000, panic::Emc, false, "commonEmcMemVolt"    }, /* Official vmax for the RAMs is 1400-1500mV */
+            { C.eristaEmcMaxClock,   1600'000, 2600'000, panic::Emc, false, "eristaEmcMaxClock"   },
+            { C.marikoEmcMaxClock,   1600'000, 3500'000, panic::Emc, false, "marikoEmcMaxClock"   },
+            { C.marikoEmcVddqVolt,    400'000,  750'000, panic::Emc, false, "marikoEmcVddqVolt"   },
+            { C.marikoSocVmax,           1000,     1200, panic::Emc, false, "marikoSocVmax"       },
+            { eristaGpuDvfsMaxFreq,   768'000, 1152'000, panic::Gpu, false, "eristaGpuDvfsMaxFreq"},
+            { marikoGpuDvfsMaxFreq,   768'000, 1574'400, panic::Gpu, false, "marikoGpuDvfsMaxFreq"},
+            { C.marikoGpuVmax,            800,      995, panic::Gpu, false, "marikoGpuVmax"       }, /* Official GPU vMax is 1050mV */
         };
 
         for (auto &v : validators) {
             if (R_FAILED(v.Check())) {
+                LOGGING("Validation FAIL: %s value=%u min=%u max=%u", v.name, static_cast<u32>(v.value), v.min, v.max);
                 panic::SmcError(v.panic);
                 CRASH("Validation FAIL");
+
             }
         }
     }
 
     void WriteKipLoadToIram() {
-        const u32 hocMagic                   = 0x686F634D;
+        const u32 hocMagic = 0x686F634D;
         constexpr uintptr_t LoadMagicAddress = 0x4003DC00; /* Should be a pretty safe address. */
         R_DISCARD(SmcCopyToIram(LoadMagicAddress, &hocMagic, sizeof(hocMagic)));
     }
@@ -181,6 +184,9 @@ namespace ams::ldr::hoc::pcv {
         SafetyCheck();
 
         Hooks().Initialize(mapped_nso, nso_address, cave, cave_size, data_arena);
+
+        g_pcv_cave      = cave;
+        g_pcv_cave_size = cave_size;
 
         bool isMariko = (spl::GetSocType() == spl::SocType_Mariko);
         if (isMariko) {

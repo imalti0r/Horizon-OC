@@ -36,14 +36,14 @@ volatile CustomizeTable C = {
 .hpMode = DISABLED,
 
 .commonEmcMemVolt  = 1175000, /* LPDDR4(X) JEDEC Specification */
-.eristaEmcMaxClock = 1600000, /* Maximum HB-MGCH ram rating */
+.eristaEmcMaxClock = 1600000, /* Erista ram rating*/
 
-/* Available: 66MHz step rate, 100MHz step rate, 133MHz step rate and jedec. */
+/* Available: 33MHz step rate, 66MHz step rate, 100MHz step rate, 133MHz step rate and jedec. */
 /* Jedec freqs are 1333MHz, 1600MHz, 1866MHz, 2133MHz, 2400MHz, 2666MHz, 2933MHz, 3200MHz. */
 .stepMode = StepMode_Jedec,
 
-.marikoEmcMaxClock = 2133000, /* 1866MHz @ 1866tWRL is guaranteed to work on all Mariko units */
-.marikoEmcVddqVolt = 600000,
+.marikoEmcMaxClock = 2133000, /* Should work for every ram*/
+.marikoEmcVddqVolt = 640000,  /* Optimal for DRAM OC */
 
 .emcDvbShift   = 0,
 .marikoSocVmax = 0, /* 0 = stock limits (1450 - 1597 is 1050mV, 1598-1708 is 1025mV, 1709+ is 1000mV). */
@@ -133,7 +133,7 @@ volatile CustomizeTable C = {
                         AUTO /*  153                       */,
                         AUTO /*  192                       */,
                         AUTO /*  230                       */,
-                        AUTO /*  269                       */,
+                        AUTO /*  268                       */,
                         AUTO /*  307                       */,
                         AUTO /*  346                       */,
                         AUTO /*  384                       */,
@@ -182,6 +182,7 @@ volatile CustomizeTable C = {
     DEACTIVATED_GPU_FREQ  /* 1459 (Disabled by default)   */,
     DEACTIVATED_GPU_FREQ  /* 1497 (Disabled by default)   */,
     DEACTIVATED_GPU_FREQ  /* 1536 (Disabled by default)   */,
+    DEACTIVATED_GPU_FREQ  /* 1574 (Disabled by default)   */,
 },
 
 /* Override soc voltage brackets. */
@@ -219,6 +220,16 @@ volatile CustomizeTable C = {
 /* Advanced. */
 .fineTune_t6_tRTW = 0,
 .fineTune_t7_tWTR = 0,
+
+/* Debugging options             */
+
+/* PCV Log Verbosity              */
+/* 0xFF: Nothing                    */
+/* 0:  Basic logging              */
+/* 1:  More advanced logging      */
+/* 2:  All logging excluding MMIO */
+/* 3:  All logging including MMIO */
+.pcvLogVerbosity = 2,
 
 /* You shouldn't have to anything past here. */
 .eristaCpuDvfsTable = {
@@ -576,13 +587,14 @@ volatile CustomizeTable C = {
     { 1152000, { }, { 1180029, -14534, -830,    0,  1469, 110 } },
     { 1228800, { }, { 1238293, -16383, -859,    0,  3722, 313 } },
     { 1267200, { }, { 1276399, -17475, -867,    0,  3681, 559 } },
-    { 1305600, { }, {                                         } },
-    { 1344000, { }, {                                         } },
-    { 1382400, { }, {                                         } },
-    { 1420800, { }, {                                         } },
-    { 1459200, { }, {                                         } },
-    { 1497600, { }, {                                         } },
-    { 1536000, { }, {                                         } },
+    { 1305600, { }, {       0,      0,    0,    0,     0,   0 } },
+    { 1344000, { }, {       0,      0,    0,    0,     0,   0 } },
+    { 1382400, { }, {       0,      0,    0,    0,     0,   0 } },
+    { 1420800, { }, {       0,      0,    0,    0,     0,   0 } },
+    { 1459200, { }, {       0,      0,    0,    0,     0,   0 } },
+    { 1497600, { }, {       0,      0,    0,    0,     0,   0 } },
+    { 1536000, { }, {       0,      0,    0,    0,     0,   0 } },
+    { 1574400, { }, {       0,      0,    0,    0,     0,   0 } },
 },
 
 .marikoGpuDvfsTableHighUV = {
@@ -610,6 +622,7 @@ volatile CustomizeTable C = {
     { 1459200, { }, {       0,      0,    0,    0,     0,   0 } },
     { 1497600, { }, {       0,      0,    0,    0,     0,   0 } },
     { 1536000, { }, {       0,      0,    0,    0,     0,   0 } },
+    { 1574400, { }, {       0,      0,    0,    0,     0,   0 } },
 },
 
 };
