@@ -1,0 +1,1 @@
+Stock loader build; OC loader patches intentionally omitted in Lite.
