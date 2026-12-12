@@ -69,7 +69,7 @@ namespace clockManager {
         }
     }
 
-    std::uint32_t GetMaxAllowedHz(HocClkModule module, HocClkProfile profile) {
+    static std::uint32_t GetBaseMaxAllowedHz(HocClkModule module, HocClkProfile profile) {
         if (config::GetConfigValue(HocClkConfigValue_UncappedClocks)) {
             return ~0;  // Integer limit, uncapped clocks ON
         } else {
@@ -139,6 +139,19 @@ namespace clockManager {
             }
         }
         return 0;
+    }
+
+    std::uint32_t GetMaxAllowedHz(HocClkModule module, HocClkProfile profile) {
+        std::uint32_t maxHz = GetBaseMaxAllowedHz(module, profile);
+
+        // Normal OC (Lite) handheld rule: GPU is hard-capped at 768 MHz in every
+        // non-docked profile when the requested ceiling is higher.  Docked mode
+        // keeps the original, unrestricted behaviour.
+        if (module == HocClkModule_GPU && profile != HocClkProfile_Docked && (maxHz == 0 || maxHz > 768000000)) {
+            maxHz = 768000000;
+        }
+
+        return maxHz;
     }
 
     std::uint32_t GetNearestHz(HocClkModule module, std::uint32_t inHz, std::uint32_t maxHz) {
