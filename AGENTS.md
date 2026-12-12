@@ -15,16 +15,16 @@
 - [x] Task 4: CPU/GPU/内存上限收紧，移除官方更新入口，版本后缀改为 Lite
 - [x] Task 5: 放入 634 条简体中文语言文件
 - [x] Task 6: 推到 imalti0r/Horizon-OC fork，复用上游 build.yml
-- [ ] Task 7: GitHub Actions 编译 overlay（run 49006945528）| Status: In progress
-- [ ] Task 8: 下载 artifact，和 2.6.1 原版 KIP/系统模块 + 中文语言文件打包
-- [ ] Task 9: 用户实机验证
+- [x] Task 7: GitHub Actions 编译 overlay | Output: run 49015857000 成功，run 49006945528/49007306751/49009189853/49010748478/49012253124/49014029128 分别暴露 workflow 缺目录、KIP 补丁不匹配等问题
+- [x] Task 8: 下载 artifact，和 2.6.1 原版 KIP/系统模块 + 中文语言文件打包 | Output: build/Horizon-OC-2.6.1-Lite-zhCN-overlay.zip、...-full.zip
+- [ ] Task 9: 用户实机验证 | Status: Pending
 
 ## 🗂️ Current Log
 ### [2026-12-13] 源码与构建
-- **Target**: 生成 Lite overlay
-- **Process**: 从 v260 复制 27MB 源码树；改 freq_choice_gui.cpp / misc_gui.cpp / global_override_gui.cpp / main_gui.cpp / base_gui.cpp；删除自定义 workflow，使用 fork 自带的 build.yml。
-- **Method**: git force-push 到 imalti0r/Horizon-OC main，workflow_dispatch 触发。
-- **Result**: run 49006945528 正在 Build Libnx。
+- **Target**: 生成 Lite overlay 并打包
+- **Process**: 从 v260 复制源码树；改 freq_choice_gui.cpp / misc_gui.cpp / global_override_gui.cpp / main_gui.cpp / base_gui.cpp；复用 fork 上游 build.yml。为让上游 workflow 跑通：用 v261 的 ams_ver/loader 补丁仍不匹配，改为清空 OC loader 补丁（KIP 用 stock，仅取 overlay）；补 dist/atmosphere/kips 目录；Makefile 把产物复制到字面量 `$DIST_DIR` 目录供 upload-artifact 使用。
+- **Method**: force-push 到 imalti0r/Horizon-OC main，workflow_dispatch 触发；run 49015857000 成功并产出 artifact。
+- **Result**: overlay SHA256 FCC44E72216D559EA4801A45688D0F646A47707DA300053F9791E75499147123；overlay 包 511,577 B / full 包 1,645,795 B。
 
 ---
 

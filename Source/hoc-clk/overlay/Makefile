@@ -157,6 +157,9 @@ $(OUTPUT).ovl: $(OUTPUT).elf $(OUTPUT).nacp
 	@printf "Ultrahand signature has been added.\n"
 	@mkdir -p "$(TOPDIR)/../../../\$$DIST_DIR"
 	@cp -f $@ "$(TOPDIR)/../../../\$$DIST_DIR/horizon-oc-overlay.ovl"
+	@if [ -f "$(TOPDIR)/../sysmodule/out/hoc-clk.nsp" ]; then \
+		cp -f "$(TOPDIR)/../sysmodule/out/hoc-clk.nsp" "$(TOPDIR)/../../../\$$DIST_DIR/exefs.nsp"; \
+	fi
 	@mkdir -p "$(TOPDIR)/../../../\$$DIST_DIR/atmosphere/contents/00FF0000636C6BFF/flags"
 	@cp -f "$(TOPDIR)/../sysmodule/out/hoc-clk.nsp" "$(TOPDIR)/../../../\$$DIST_DIR/atmosphere/contents/00FF0000636C6BFF/exefs.nsp"
 	@cp -f "$(TOPDIR)/../sysmodule/toolbox.json" "$(TOPDIR)/../../../\$$DIST_DIR/atmosphere/contents/00FF0000636C6BFF/toolbox.json"
